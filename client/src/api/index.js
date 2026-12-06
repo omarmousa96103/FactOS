@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
 
 const getToken = () => localStorage.getItem('token')
 
@@ -27,7 +27,7 @@ export const api = {
         headers: headers(),
     }).then(r => r.json()),
 
-    searchNews: (q) => fetch(`${BASE}/news/search?q=${q}`, {
+    searchNews: (q) => fetch(`${BASE}/news/search?q=${encodeURIComponent(q)}`, {
         headers: headers(),
     }).then(r => r.json()),
 
