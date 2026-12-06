@@ -69,3 +69,9 @@
     margin: 8px 0 0;
     line-height: 1.5;
 }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .ci-wrap { padding: 10px 0.75rem 0.75rem; }
+    .ci-send { width: 38px; height: 38px; } /* bigger tap target */
+}

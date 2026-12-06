@@ -76,3 +76,9 @@
 
 .aps-size-btn:hover { background: #e5e7eb; color: #111827; }
 .aps-size-btn.active { background: #E1F5EE; color: #085041; border-color: #1D9E75; }
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+    .aps-theme-grid,
+    .aps-size-row { flex-wrap: wrap; }
+}

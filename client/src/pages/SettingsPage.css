@@ -13,3 +13,9 @@
 }
 .setp-body  { background: var(--bg-primary); }
 .setp-main  { background: var(--bg-primary); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .setp-body { flex-direction: column; }
+    .setp-main { padding: 1.5rem 1rem 2rem; }
+}

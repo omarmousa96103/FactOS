@@ -131,3 +131,47 @@
     color: #1D9E75;
     font-weight: 600;
 }
+
+.sb-toggle { display: none; }
+
+/* ── Responsive: sidebar becomes a collapsible bar above the content ── */
+@media (max-width: 900px) {
+    .sb-wrap {
+        width: 100%;
+        min-height: 0;
+        padding-bottom: 0;
+        border-right: none;
+        border-bottom: 0.5px solid var(--border, #e5e7eb);
+    }
+
+    .sb-header { padding: 0.25rem 1rem; border-bottom: none; }
+    .sb-title  { display: none; }
+
+    .sb-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: 'Sora', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary, #111827);
+        background: none;
+        border: none;
+        padding: 10px 0;
+        cursor: pointer;
+    }
+
+    .sb-group { display: none; }
+    .sb-open .sb-header { border-bottom: 0.5px solid var(--border, #e5e7eb); }
+    .sb-open .sb-group { display: block; }
+
+    /* options side by side instead of one long column */
+    .sb-options { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 1rem 12px; }
+    .sb-option {
+        padding: 6px 10px;
+        border: 0.5px solid var(--border, #e5e7eb);
+        border-radius: 99px;
+    }
+    .sb-opt-text { flex: none; }
+    .sb-group-header { padding: 10px 1rem; }
+}

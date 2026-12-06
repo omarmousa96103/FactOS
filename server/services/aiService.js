@@ -1,5 +1,8 @@
 const axios = require('axios')
 
+// Groq retired llama-3.3-70b-versatile; override with GROQ_MODEL in .env if needed
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b'
+
 const FACT_CHECK_PROMPT = `
 You are FactOS AI, a strict fact-checking assistant.
 When given a claim, respond ONLY with valid JSON:
@@ -37,64 +40,70 @@ Status rules:
 Return ONLY a JSON array with exactly the same number of items as the input. No extra text.
 `
 
-const batchCategorizeArticles = async (articles) => {
+const CHUNK_SIZE        = 25
+const CHUNK_CONCURRENCY = 2 // parallel AI calls; kept low for Groq free-tier rate limits
+
+// Labels one chunk. On failure the chunk is returned unchanged (General /
+// Unverified, labelled: false) so one bad call doesn't drop the whole batch.
+const categorizeChunk = async (chunk, retried = false) => {
     try {
-        // split into chunks of 25 if more than 25
-        const CHUNK_SIZE = 25
-        const chunks     = []
+        const input = chunk.map((a, i) => (
+            `${i}. Headline: ${a.headline}\nSummary: ${a.summary?.slice(0, 100) || ''}\nSource: ${a.source}`
+        )).join('\n\n')
 
-        for (let i = 0; i < articles.length; i += CHUNK_SIZE) {
-            chunks.push(articles.slice(i, i + CHUNK_SIZE))
-        }
-
-        const allEnriched = []
-
-        for (const chunk of chunks) {
-            const input = chunk.map((a, i) => (
-                `${i}. Headline: ${a.headline}\nSummary: ${a.summary?.slice(0, 100) || ''}\nSource: ${a.source}`
-            )).join('\n\n')
-
-            const response = await axios.post(
-                'https://api.groq.com/openai/v1/chat/completions',
-                {
-                    model:    'llama-3.3-70b-versatile',
-                    messages: [
-                        { role: 'system', content: BATCH_CATEGORIZE_PROMPT },
-                        { role: 'user',   content: input },
-                    ],
-                    max_tokens: 2000,
-                },
-                {
-                    headers: {
-                        'Authorization': `Bearer ${process.env.GROQ_KEY}`,
-                        'Content-Type':  'application/json',
-                    }
+        const response = await axios.post(
+            'https://api.groq.com/openai/v1/chat/completions',
+            {
+                model:    GROQ_MODEL,
+                reasoning_effort: 'low',
+                messages: [
+                    { role: 'system', content: BATCH_CATEGORIZE_PROMPT },
+                    { role: 'user',   content: input },
+                ],
+                max_tokens: 2000,
+            },
+            {
+                headers: {
+                    'Authorization': `Bearer ${process.env.GROQ_KEY}`,
+                    'Content-Type':  'application/json',
                 }
-            )
-
-            const raw     = response.data.choices[0].message.content
-            const cleaned = raw.replace(/```json|```/g, '').trim()
-            const results = JSON.parse(cleaned)
-
-            const enriched = chunk.map((article, i) => ({
-                ...article,
-                category: results[i]?.category || 'General',
-                status:   results[i]?.status   || 'Unverified',
-            }))
-
-            allEnriched.push(...enriched)
-
-            // small delay between chunks to avoid rate limiting
-            if (chunks.length > 1) {
-                await new Promise((r) => setTimeout(r, 1000))
             }
-        }
+        )
 
-        return allEnriched
+        const raw     = response.data.choices[0].message.content
+        const cleaned = raw.replace(/```json|```/g, '').trim()
+        const results = JSON.parse(cleaned)
+
+        return chunk.map((article, i) => ({
+            ...article,
+            category: results[i]?.category || 'General',
+            status:   results[i]?.status   || 'Unverified',
+            labelled: Boolean(results[i]),
+        }))
     } catch (error) {
+        // rate limited: wait as long as Groq asks (max 20s) and try once more
+        if (error.response?.status === 429 && !retried) {
+            const waitSec = Math.min(Number(error.response.headers?.['retry-after']) || 5, 20)
+            await new Promise((r) => setTimeout(r, waitSec * 1000))
+            return categorizeChunk(chunk, true)
+        }
         console.error('Batch categorize error:', error.message)
-        return articles
+        return chunk
     }
+}
+
+const batchCategorizeArticles = async (articles) => {
+    const chunks = []
+    for (let i = 0; i < articles.length; i += CHUNK_SIZE) {
+        chunks.push(articles.slice(i, i + CHUNK_SIZE))
+    }
+
+    const results = []
+    for (let i = 0; i < chunks.length; i += CHUNK_CONCURRENCY) {
+        const group = chunks.slice(i, i + CHUNK_CONCURRENCY)
+        results.push(...(await Promise.all(group.map((c) => categorizeChunk(c)))))
+    }
+    return results.flat()
 }
 
 const factCheckWithAI = async (query) => {
@@ -102,12 +111,13 @@ const factCheckWithAI = async (query) => {
         const response = await axios.post(
             'https://api.groq.com/openai/v1/chat/completions',
             {
-                model:    'llama-3.3-70b-versatile',
+                model:    GROQ_MODEL,
+                reasoning_effort: 'low',
                 messages: [
                     { role: 'system', content: FACT_CHECK_PROMPT },
                     { role: 'user',   content: query },
                 ],
-                max_tokens: 300,
+                max_tokens: 600,
             },
             {
                 headers: {

@@ -1,5 +1,3 @@
-import { StrictMode } from 'react'
-import ReactDOM from 'react-dom/client'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
@@ -12,12 +10,10 @@ const fontSizes     = { small: '13px', medium: '15px', large: '17px' }
 
 document.documentElement.setAttribute('data-theme', savedTheme)
 document.documentElement.style.setProperty('--base-font-size', fontSizes[savedFontSize])
+
+// Rendered once. (It used to be rendered twice into the same root, which
+// mounted the whole app two times on every page load.)
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
-ReactDOM.createRoot(document.getElementById('root')).render(
     <AuthProvider>
         <App />
     </AuthProvider>

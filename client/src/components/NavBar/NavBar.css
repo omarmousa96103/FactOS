@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=DM+Serif+Display&display=swap');
 
 .nb-wrap {
     font-family: 'Sora', sans-serif;
@@ -115,3 +114,61 @@
 .nb-link { color: var(--text-secondary); }
 .nb-link:hover { color: var(--text-primary); }
 .nb-username { color: var(--text-primary); }
+
+.nb-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.nb-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.nb-menu-btn:hover { background: var(--bg-tertiary); }
+
+/* ── Responsive: links move into a drop-down menu ── */
+@media (max-width: 860px) {
+    .nb-menu-btn { display: inline-flex; }
+
+    .nb-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 6px 0;
+        background: var(--nav-bg);
+        border-bottom: 0.5px solid var(--border);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .nb-open .nb-links { display: flex; }
+
+    .nb-link {
+        padding: 12px 1.25rem;
+        font-size: 14px;
+    }
+
+    .nb-link::after { display: none; }
+    .nb-link:hover { background: var(--bg-secondary); }
+}
+
+@media (max-width: 480px) {
+    .nb-wrap { padding: 0 0.75rem 0 1rem; }
+    .nb-username { display: none; }
+    .nb-btn { padding: 7px 14px; }
+}

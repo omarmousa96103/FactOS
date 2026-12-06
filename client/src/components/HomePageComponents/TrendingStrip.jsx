@@ -3,14 +3,19 @@ import { api } from '../../api'
 import './TrendingStrip.css'
 
 function TrendingStrip() {
-    const [headlines, setHeadlines] = useState([])
+    // start with the last headlines we saw so the strip appears instantly
+    const [headlines, setHeadlines] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('factos:trending')) || [] } catch { return [] }
+    })
 
     useEffect(() => {
         const fetchTrending = async () => {
             try {
                 const data = await api.getNews({ q: 'latest' })
                 if (Array.isArray(data)) {
-                    setHeadlines(data.slice(0, 8).map((a) => a.headline))
+                    const latest = data.slice(0, 8).map((a) => a.headline)
+                    setHeadlines(latest)
+                    try { localStorage.setItem('factos:trending', JSON.stringify(latest)) } catch { /* optional */ }
                 }
             } catch (err) {
                 console.error(err)

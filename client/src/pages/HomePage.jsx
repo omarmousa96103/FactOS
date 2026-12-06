@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import NavBar from '../components/NavBar/NavBar'
 import CategoryTabs from '../components/HomePageComponents/CategoryTab'
 import TrendingStrip from '../components/HomePageComponents/TrendingStrip'
@@ -9,6 +9,54 @@ import { api } from '../api'
 import { useAuth } from '../context/AuthContext'
 import './HomePage.css'
 
+// Last feed per tab is kept in localStorage so it shows instantly on the next visit
+const CACHE_MAX_AGE = 24 * 60 * 60 * 1000
+
+const readCachedFeed = (key) => {
+    try {
+        const cached = JSON.parse(localStorage.getItem(key))
+        return cached && Date.now() - cached.savedAt < CACHE_MAX_AGE ? cached.articles : null
+    } catch {
+        return null
+    }
+}
+
+const writeCachedFeed = (key, articles) => {
+    try {
+        localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), articles }))
+    } catch {
+        // storage full or disabled: caching is optional
+    }
+}
+
+function FeedSkeleton() {
+    return (
+        <div aria-busy="true" aria-label="Loading news">
+            <div className="sk-hero">
+                <div className="sk-block sk-hero-img" />
+                <div className="sk-hero-body">
+                    <div className="sk-block sk-line" style={{ width: '30%' }} />
+                    <div className="sk-block sk-line sk-line--lg" style={{ width: '85%' }} />
+                    <div className="sk-block sk-line" style={{ width: '95%' }} />
+                    <div className="sk-block sk-line" style={{ width: '70%' }} />
+                </div>
+            </div>
+            <div className="ng-wrap">
+                {Array.from({ length: 6 }, (_, i) => (
+                    <div key={i} className="sk-card">
+                        <div className="sk-block sk-card-img" />
+                        <div className="sk-card-body">
+                            <div className="sk-block sk-line" style={{ width: '40%' }} />
+                            <div className="sk-block sk-line" style={{ width: '95%' }} />
+                            <div className="sk-block sk-line" style={{ width: '75%' }} />
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
 function HomePage() {
     const { user }                = useAuth()
     const [allNews, setAllNews]   = useState([])
@@ -17,6 +65,7 @@ function HomePage() {
     const [error, setError]       = useState('')
     const [tabInfo, setTabInfo]   = useState({ tab: 'breaking' })
     const [sidebar, setSidebar]   = useState({})
+    const requestId               = useRef(0)
 
     useEffect(() => {
         fetchNews()
@@ -27,20 +76,30 @@ function HomePage() {
     }, [sidebar, allNews])
 
     const fetchNews = async () => {
-        setLoading(true)
+        const thisRequest = ++requestId.current
         setError('')
+
+        const params = { tab: tabInfo.tab }
+        if (tabInfo.tab === 'regional') {
+            params.region = user?.preferences?.defaultRegion || 'Global'
+        }
+        if (tabInfo.tab === 'local' && tabInfo.country) {
+            params.country = tabInfo.country
+        }
+        const cacheKey = 'factos:feed:' + new URLSearchParams(params)
+
+        // show the saved feed immediately, then refresh it quietly
+        const cached = readCachedFeed(cacheKey)
+        if (cached) {
+            setAllNews(cached)
+            setLoading(false)
+        } else {
+            setLoading(true)
+        }
+
         try {
-            const params = { tab: tabInfo.tab }
-
-            if (tabInfo.tab === 'regional') {
-                params.region = user?.preferences?.defaultRegion || 'Global'
-            }
-
-            if (tabInfo.tab === 'local' && tabInfo.country) {
-                params.country = tabInfo.country
-            }
-
             const data = await api.getNews(params)
+            if (thisRequest !== requestId.current) return // user switched tabs meanwhile
 
             if (Array.isArray(data)) {
                 // popular: sort by source count
@@ -48,14 +107,14 @@ function HomePage() {
                     ? [...data].sort((a, b) => (b.sources?.length || 1) - (a.sources?.length || 1))
                     : data
                 setAllNews(sorted)
-                applyFilters(sorted, sidebar)
-            } else {
+                writeCachedFeed(cacheKey, sorted)
+            } else if (!cached) {
                 setError('Failed to load news')
             }
-        } catch (err) {
-            setError('Failed to load news')
+        } catch {
+            if (thisRequest === requestId.current && !cached) setError('Failed to load news')
         } finally {
-            setLoading(false)
+            if (thisRequest === requestId.current) setLoading(false)
         }
     }
 
@@ -115,7 +174,7 @@ function HomePage() {
             <div className="hp-body">
                 <Sidebar onFilterChange={setSidebar} />
                 <main className="hp-main">
-                    {loading && <p className="hp-status">Loading news...</p>}
+                    {loading && <FeedSkeleton />}
                     {error   && <p className="hp-error">{error}</p>}
                     {!loading && !error && hero && (
                         <>

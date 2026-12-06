@@ -13,3 +13,9 @@
     display: flex;
     flex-direction: column;
 }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+    .sp-body { flex-direction: column; align-items: stretch; }
+    .sp-main { padding: 1rem; }
+}

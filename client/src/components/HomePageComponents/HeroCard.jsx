@@ -1,4 +1,5 @@
 import './HeroCard.css'
+import { statusClass, categoryClass, timeAgo, fullDate } from '../../utils/news'
 
 function HeroCard({ article }) {
     const sources = article.sources || [article.source]
@@ -15,7 +16,7 @@ function HeroCard({ article }) {
                     />
                     : <div className="hc-image-fallback" />
                 }
-                <span className={`hc-badge ${article.categoryClass || 'cat-general'}`}>
+                <span className={`hc-badge ${categoryClass(article.category)}`}>
                     {article.category}
                 </span>
             </div>
@@ -34,13 +35,13 @@ function HeroCard({ article }) {
                 <p className="hc-summary">{article.summary}</p>
 
                 <div className="hc-footer">
-                    <div className={`hc-status ${article.statusClass || 's-rumor'}`}>
+                    <div className={`hc-status ${statusClass(article.status)}`}>
                         <span className="hc-status-dot" />
                         {article.status}
                     </div>
                     <div className="hc-meta">
-                        <span className="hc-time">
-                            {article.time || new Date(article.publishedAt).toLocaleDateString()}
+                        <span className="hc-time" title={fullDate(article.publishedAt)}>
+                            {timeAgo(article.publishedAt)}
                         </span>
                         <button
                             className="hc-btn"

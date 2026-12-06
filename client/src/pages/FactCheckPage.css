@@ -12,3 +12,11 @@
     justify-content: center;
     padding: 1.5rem 3rem;
 }
+
+/* dvh follows the visible area on mobile browsers (address bar shown/hidden) */
+.fcp-page { height: calc(100dvh - 60px); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .fcp-body { padding: 0.75rem; }
+}

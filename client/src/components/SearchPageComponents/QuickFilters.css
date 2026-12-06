@@ -41,3 +41,8 @@
     color: #085041;
     border-color: #1D9E75;
 }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .qf-wrap { padding: 10px 1rem; }
+}

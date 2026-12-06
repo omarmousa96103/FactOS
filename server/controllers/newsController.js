@@ -2,7 +2,12 @@ const { fetchAllNews }            = require('../services/newsService')
 const { batchCategorizeArticles } = require('../services/aiService')
 const News                        = require('../models/News')
 
-let isFetching = false
+// How long cached results count as fresh before a background refresh.
+// Each refresh costs one GNews call (free tier is ~100/day).
+const REFRESH_MS = 30 * 60 * 1000
+
+const lastFetched  = new Map() // search query -> timestamp of last API fetch
+let   currentFetch = null      // in-flight fetch, shared so requests don't stack up
 
 const regionQueryMap = {
     'Global':        'world news',
@@ -45,14 +50,66 @@ const deduplicateAndMerge = (articles) => {
 }
 
 const fetchAndEnrich = async (query) => {
-    const fresh    = await fetchAllNews(query)
-    const deduped  = deduplicateAndMerge(fresh)
-    console.log(`Enriching ${deduped.length} articles with AI...`)
-    const enriched = await batchCategorizeArticles(deduped)
-    if (enriched.length > 0) {
-        await News.insertMany(enriched, { ordered: false }).catch(() => {})
-    }
+    const fresh   = await fetchAllNews(query)
+    const deduped = deduplicateAndMerge(
+        fresh
+            .filter((a) => a.headline && a.summary) // both required by the schema
+            .map((a) => ({ ...a, headline: a.headline.trim() }))
+    )
+    lastFetched.set(query, Date.now())
+
+    // only send articles we haven't stored yet to the AI
+    const known   = new Set(await News.find({ headline: { $in: deduped.map((a) => a.headline) } }).distinct('headline'))
+    const newOnes = deduped.filter((a) => !known.has(a.headline))
+    if (newOnes.length === 0) return []
+
+    console.log(`Enriching ${newOnes.length} new articles with AI...`)
+    const enriched = await batchCategorizeArticles(newOnes)
+    await News.insertMany(enriched, { ordered: false }).catch(() => {})
     return enriched
+}
+
+// Starts a fetch, or joins the one already running.
+const runFetch = (query) => {
+    if (!currentFetch) {
+        currentFetch = fetchAndEnrich(query)
+            .catch((err) => console.error('News fetch error:', err.message))
+            .finally(() => { currentFetch = null })
+    }
+    return currentFetch
+}
+
+const isStale = (query) => Date.now() - (lastFetched.get(query) || 0) > REFRESH_MS
+
+// Called once at startup so the first visitor gets a warm cache:
+// retries AI labels that failed earlier, then fetches latest news if needed.
+const warmNewsCache = async () => {
+    const unlabelled = await News.find({ labelled: { $ne: true } })
+        .sort({ publishedAt: -1 })
+        .limit(100)
+        .lean()
+
+    if (unlabelled.length > 0) {
+        console.log(`Labelling ${unlabelled.length} cached articles with AI...`)
+        const labelled = (await batchCategorizeArticles(unlabelled)).filter((a) => a.labelled)
+        if (labelled.length > 0) {
+            await News.bulkWrite(labelled.map((a) => ({
+                updateOne: {
+                    filter: { _id: a._id },
+                    update: { $set: { category: a.category, status: a.status, labelled: true } },
+                },
+            })))
+        }
+        console.log(`Labelled ${labelled.length} of ${unlabelled.length}`)
+    }
+
+    const newest = await News.findOne().sort({ createdAt: -1 }).select('createdAt').lean()
+    if (newest && Date.now() - newest.createdAt.getTime() < REFRESH_MS) {
+        lastFetched.set('latest', newest.createdAt.getTime())
+    } else {
+        await runFetch('latest')
+    }
+    console.log('News cache ready')
 }
 
 const getNews = async (req, res) => {
@@ -76,9 +133,13 @@ const getNews = async (req, res) => {
         const local = await News.find(filter)
             .sort({ publishedAt: -1 })
             .limit(200)
+            .lean()
 
         if (local.length >= 10) {
-            let articles = local.map((a) => a.toObject())
+            // serve the cache right away; refresh it in the background if old
+            if (isStale(searchQuery)) runFetch(searchQuery)
+
+            let articles = local
 
             // popular: sort by number of sources covering the story
             if (tab === 'popular') {
@@ -90,33 +151,18 @@ const getNews = async (req, res) => {
             const deduplicated = deduplicateAndMerge(articles)
 
             // if filter returns too few results fetch more in background
-            if (category && deduplicated.length < 5 && !isFetching) {
-                isFetching = true
-                fetchAndEnrich(`${category} news`)
-                    .finally(() => { isFetching = false })
+            if (category && deduplicated.length < 5) {
+                runFetch(`${category} news`)
             }
 
             return res.json(deduplicated.slice(0, 50))
         }
 
-        // if another request is already fetching just wait
-        if (isFetching) {
-            await new Promise((r) => setTimeout(r, 6000))
-            const retried      = await News.find(filter).sort({ publishedAt: -1 }).limit(200)
-            const deduplicated = deduplicateAndMerge(retried.map((a) => a.toObject()))
-            return res.json(deduplicated.slice(0, 50))
-        }
+        // not enough cached: fetch from APIs (or wait for the fetch already running)
+        await runFetch(searchQuery)
 
-        // fetch fresh articles from APIs and enrich with AI
-        isFetching = true
-        try {
-            await fetchAndEnrich(searchQuery)
-        } finally {
-            isFetching = false
-        }
-
-        const saved        = await News.find(filter).sort({ publishedAt: -1 }).limit(200)
-        const deduplicated = deduplicateAndMerge(saved.map((a) => a.toObject()))
+        const saved        = await News.find(filter).sort({ publishedAt: -1 }).limit(200).lean()
+        const deduplicated = deduplicateAndMerge(saved)
 
         // popular sort on fresh fetch
         if (tab === 'popular') {
@@ -127,7 +173,6 @@ const getNews = async (req, res) => {
 
         res.json(deduplicated.slice(0, 50))
     } catch (error) {
-        isFetching = false
         res.status(500).json({ message: error.message })
     }
 }
@@ -167,4 +212,4 @@ const getNewsById = async (req, res) => {
     }
 }
 
-module.exports = { getNews, searchNews, getNewsById }
+module.exports = { getNews, searchNews, getNewsById, warmNewsCache }

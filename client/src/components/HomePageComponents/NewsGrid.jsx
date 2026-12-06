@@ -1,4 +1,5 @@
 import './NewsGrid.css'
+import { statusClass, categoryClass, timeAgo, fullDate } from '../../utils/news'
 
 function NewsCard({ article }) {
     const sources = article.sources || [article.source]
@@ -11,10 +12,10 @@ function NewsCard({ article }) {
         <div className="nc-card" onClick={handleClick}>
             <div className="nc-img-wrap">
                 {article.image
-                    ? <img src={article.image} alt={article.headline} className="nc-img" onError={(e) => e.target.style.display = 'none'} />
+                    ? <img src={article.image} alt={article.headline} className="nc-img" loading="lazy" decoding="async" onError={(e) => e.target.style.display = 'none'} />
                     : <div className="nc-img-fallback" />
                 }
-                <span className={`nc-badge ${article.categoryClass || 'cat-general'}`}>{article.category}</span>
+                <span className={`nc-badge ${categoryClass(article.category)}`}>{article.category}</span>
             </div>
             <div className="nc-body">
                 <div className="nc-sources-row">
@@ -27,12 +28,12 @@ function NewsCard({ article }) {
                 </div>
                 <p className="nc-headline">{article.headline}</p>
                 <div className="nc-footer">
-                    <div className={`nc-status ${article.statusClass || 's-rumor'}`}>
+                    <div className={`nc-status ${statusClass(article.status)}`}>
                         <span className="nc-status-dot" />
                         {article.status}
                     </div>
-                    <span className="nc-time">
-                        {article.time || new Date(article.publishedAt).toLocaleDateString()}
+                    <span className="nc-time" title={fullDate(article.publishedAt)}>
+                        {timeAgo(article.publishedAt)}
                     </span>
                 </div>
             </div>

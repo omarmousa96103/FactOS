@@ -6,7 +6,11 @@ const EventEmitter = require('events')
 EventEmitter.defaultMaxListeners = 20
 
 dotenv.config()
-connectDB()
+connectDB().then(() => {
+    // fill the news cache in the background so the first page load is fast
+    require('./controllers/newsController').warmNewsCache()
+        .catch((err) => console.error('Cache warm-up error:', err.message))
+})
 
 const app = express()
 

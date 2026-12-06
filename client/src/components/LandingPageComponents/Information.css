@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=DM+Serif+Display&display=swap');
 
 .info-wrap {
   font-family: 'Sora', sans-serif;
@@ -109,10 +108,6 @@
   margin-bottom: 5px;
   letter-spacing: 0.04em;
 }
-.cat-sport { background: #E1F5EE; color: #085041; }
-.cat-world { background: #E6F1FB; color: #0C447C; }
-.cat-celeb { background: #FAEEDA; color: #633806; }
-.cat-econ  { background: #EAF3DE; color: #27500A; }
 
 /* Headline text */
 .info-headline {
@@ -139,12 +134,6 @@
   border-radius: 50%;
   flex-shrink: 0;
 }
-.s-confirmed { background: #E1F5EE; color: #085041; }
-.s-confirmed .info-dot-status { background: #1D9E75; }
-.s-false { background: #FCEBEB; color: #791F1F; }
-.s-false .info-dot-status { background: #E24B4A; }
-.s-rumor { background: #FAEEDA; color: #633806; }
-.s-rumor .info-dot-status { background: #EF9F27; }
 
 /* Source label */
 .info-sources {
@@ -183,3 +172,12 @@
 
 .info-cta-btn:hover { background: #0F6E56; }
 .info-cta-btn:active { transform: scale(0.97); }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+    .info-wrap { padding: 2rem 1rem; }
+    .info-logo { font-size: 32px; }
+    .info-table thead th { padding: 10px 12px; }
+    .info-table td { padding: 12px; }
+    .info-table td:first-child { width: auto; }
+}

@@ -1,4 +1,5 @@
 import './SearchResults.css'
+import { statusClass, categoryClass, timeAgo, fullDate } from '../../utils/news'
 
 function highlight(text, query) {
     if (!query || !text) return text
@@ -63,11 +64,13 @@ function SearchResults({ articles, query }) {
                                     src={article.image}
                                     alt={article.headline}
                                     className="sr-img"
+                                    loading="lazy"
+                                    decoding="async"
                                     onError={(e) => e.target.style.display = 'none'}
                                   />
                                 : <div className="sr-img-fallback" />
                             }
-                            <span className={`sr-badge ${article.categoryClass || 'cat-general'}`}>
+                            <span className={`sr-badge ${categoryClass(article.category)}`}>
                                 {article.category}
                             </span>
                         </div>
@@ -75,14 +78,14 @@ function SearchResults({ articles, query }) {
                             <div className="sr-meta">
                                 <span className="sr-source">{article.source}</span>
                                 <span className="sr-dot" />
-                                <span className="sr-time">
-                                    {article.time || new Date(article.publishedAt).toLocaleDateString()}
+                                <span className="sr-time" title={fullDate(article.publishedAt)}>
+                                    {timeAgo(article.publishedAt)}
                                 </span>
                             </div>
                             <p className="sr-headline">{highlight(article.headline, query)}</p>
                             <p className="sr-summary">{highlight(article.summary, query)}</p>
                             <div className="sr-footer">
-                                <div className={`sr-status ${article.statusClass || 's-rumor'}`}>
+                                <div className={`sr-status ${statusClass(article.status)}`}>
                                     <span className="sr-status-dot" />
                                     {article.status}
                                 </div>

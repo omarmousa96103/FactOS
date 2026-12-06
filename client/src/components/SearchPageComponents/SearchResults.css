@@ -43,12 +43,6 @@
     border-radius: 99px;
 }
 
-.cat-sport    { background: #E1F5EE; color: #085041; }
-.cat-world    { background: #E6F1FB; color: #0C447C; }
-.cat-celeb    { background: #FAEEDA; color: #633806; }
-.cat-econ     { background: #EAF3DE; color: #27500A; }
-.cat-politics { background: #EEEDFE; color: #3C3489; }
-.cat-fashion  { background: #FBEAF0; color: #72243E; }
 
 .sr-card-body { padding: 12px 14px 14px; }
 
@@ -100,12 +94,6 @@
 }
 
 .sr-status-dot { width: 5px; height: 5px; border-radius: 50%; }
-.s-confirmed { background: #E1F5EE; color: #085041; }
-.s-confirmed .sr-status-dot { background: #1D9E75; }
-.s-rumor     { background: #FAEEDA; color: #633806; }
-.s-rumor     .sr-status-dot { background: #EF9F27; }
-.s-false     { background: #FCEBEB; color: #791F1F; }
-.s-false     .sr-status-dot { background: #E24B4A; }
 
 .sr-empty {
     text-align: center;
@@ -217,4 +205,16 @@
 .sr-card:hover .sr-headline {
     color: #1D9E75;
     transition: color 0.15s;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1100px) {
+    .sr-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .sr-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+    .sr-card-img { height: 160px; }
+    .sr-empty { padding: 3rem 1rem; }
+    .sr-empty-title { font-size: 19px; }
 }

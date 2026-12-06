@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=DM+Serif+Display&display=swap');
 
 .ab-wrap {
     font-family: 'Sora', sans-serif;
@@ -194,4 +193,19 @@
     text-align: center;
     margin: 0;
     line-height: 1.6;
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+    .ab-wrap { padding: 2.5rem 1.25rem 3rem; gap: 2rem; }
+    .ab-hero { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+    .ab-img, .ab-img-fallback { width: 96px; height: 96px; }
+    .ab-name { font-size: 30px; }
+    .ab-section-title { font-size: 21px; }
+    .ab-socials { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 420px) {
+    .ab-stats { grid-template-columns: 1fr; }
+    .ab-stat { padding: 1rem 1.25rem; }
 }

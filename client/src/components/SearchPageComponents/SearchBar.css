@@ -56,3 +56,9 @@
 }
 
 .srb-clear:hover { color: #111827; }
+
+/* ── Responsive ── (vertical padding unchanged: QuickFilters sticks right below this bar) */
+@media (max-width: 768px) {
+    .srb-wrap { padding: 14px 1rem; }
+    .srb-input { padding: 11px 0; }
+}

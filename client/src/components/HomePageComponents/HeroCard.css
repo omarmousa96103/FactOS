@@ -42,13 +42,6 @@
     letter-spacing: 0.04em;
 }
 
-.cat-sport    { background: #E1F5EE; color: #085041; }
-.cat-world    { background: #E6F1FB; color: #0C447C; }
-.cat-celeb    { background: #FAEEDA; color: #633806; }
-.cat-econ     { background: #EAF3DE; color: #27500A; }
-.cat-politics { background: #EEEDFE; color: #3C3489; }
-.cat-fashion  { background: #FBEAF0; color: #72243E; }
-.cat-general  { background: #F1EFE8; color: #444441; }
 
 .hc-body { padding: 1.25rem 1.5rem 1.5rem; }
 
@@ -118,12 +111,6 @@
     border-radius: 50%;
 }
 
-.s-confirmed                 { background: #E1F5EE; color: #085041; }
-.s-confirmed .hc-status-dot  { background: #1D9E75; }
-.s-rumor                     { background: #FAEEDA; color: #633806; }
-.s-rumor .hc-status-dot      { background: #EF9F27; }
-.s-false                     { background: #FCEBEB; color: #791F1F; }
-.s-false .hc-status-dot      { background: #E24B4A; }
 
 .hc-meta {
     display: flex;
@@ -160,3 +147,12 @@
 }
 .hc-headline { color: var(--text-primary); }
 .hc-summary  { color: var(--text-secondary); }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+    .hc-wrap { margin-bottom: 1rem; }
+    .hc-image-wrap { height: 190px; }
+    .hc-body { padding: 1rem; }
+    .hc-headline { font-size: 18px; }
+    .hc-meta { width: 100%; justify-content: space-between; }
+}

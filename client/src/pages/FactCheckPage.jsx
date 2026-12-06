@@ -3,6 +3,7 @@ import NavBar from '../components/NavBar/NavBar'
 import FactCheckHeader from '../components/FactCheckComponents/FactCheckHeader'
 import ChatWindow from '../components/FactCheckComponents/ChatWindow'
 import { api } from '../api'
+import { statusClass } from '../utils/news'
 import './FactCheckPage.css'
 
 function FactCheckPage() {
@@ -21,13 +22,6 @@ function FactCheckPage() {
 
     const getTime = () =>
         new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-
-    const getStatusClass = (verdict) => {
-        if (verdict === 'Confirmed') return 's-confirmed'
-        if (verdict === 'False')     return 's-false'
-        if (verdict === 'Rumored')   return 's-rumor'
-        return 's-rumor'
-    }
 
     const sendMessage = async (text) => {
         const trimmed = text.trim()
@@ -49,7 +43,7 @@ function FactCheckPage() {
                 role:        'ai',
                 text:        result.explanation,
                 status:      result.verdict,
-                statusClass: getStatusClass(result.verdict),
+                statusClass: statusClass(result.verdict),
                 confidence:  result.confidence,
                 sources:     result.sources,
                 time:        getTime(),

@@ -36,6 +36,12 @@ const newsSchema = new mongoose.Schema({
         type: Boolean,
         default: false,
     },
+    // true once the AI has categorized this article; false means it fell back
+    // to General / Unverified and should be retried
+    labelled: {
+        type: Boolean,
+        default: false,
+    },
     publishedAt: {
         type: Date,
         default: Date.now,
@@ -43,5 +49,7 @@ const newsSchema = new mongoose.Schema({
 }, { timestamps: true })
 
 newsSchema.index({ headline: 'text', summary: 'text' })
+newsSchema.index({ category: 1, publishedAt: -1 }) // main feed query
+newsSchema.index({ headline: 1 })                   // skip already-stored articles
 
 module.exports = mongoose.model('News', newsSchema)

@@ -23,3 +23,8 @@
 .cw-messages::-webkit-scrollbar { width: 4px; }
 .cw-messages::-webkit-scrollbar-track { background: transparent; }
 .cw-messages::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .cw-messages { padding: 1rem 0.75rem; }
+}

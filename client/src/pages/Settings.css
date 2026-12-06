@@ -73,3 +73,9 @@
 
 .set-btn-primary:hover { background: #0F6E56; }
 .set-btn-primary:active { transform: scale(0.98); }
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+    .set-title { font-size: 20px; }
+    .set-btn-primary { width: 100%; }
+}

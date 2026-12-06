@@ -10,6 +10,7 @@ const filters = {
 function Sidebar({ onFilterChange }) {
     const [selected, setSelected] = useState({})
     const [collapsed, setCollapsed] = useState({})
+    const [mobileOpen, setMobileOpen] = useState(false) // phones: filters start hidden
 
     const toggle = (group, value) => {
         const current = selected[group] || []
@@ -35,8 +36,18 @@ function Sidebar({ onFilterChange }) {
     const activeCount = Object.values(selected).flat().length
 
     return (
-        <aside className="sb-wrap">
+        <aside className={`sb-wrap ${mobileOpen ? 'sb-open' : ''}`}>
             <div className="sb-header">
+                {/* shown instead of the title on small screens */}
+                <button
+                    className="sb-toggle"
+                    onClick={() => setMobileOpen((o) => !o)}
+                    aria-expanded={mobileOpen}
+                >
+                    Filters
+                    {activeCount > 0 && <span className="sb-count">{activeCount}</span>}
+                    <span className={`sb-chevron ${mobileOpen ? '' : 'collapsed'}`}>›</span>
+                </button>
                 <p className="sb-title">
                     Filter by
                     {activeCount > 0 && (

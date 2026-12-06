@@ -56,12 +56,6 @@
     border-radius: 50%;
 }
 
-.s-confirmed                { background: #E1F5EE; color: #085041; }
-.s-confirmed .msg-verdict-dot { background: #1D9E75; }
-.s-rumor                    { background: #FAEEDA; color: #633806; }
-.s-rumor .msg-verdict-dot   { background: #EF9F27; }
-.s-false                    { background: #FCEBEB; color: #791F1F; }
-.s-false .msg-verdict-dot   { background: #E24B4A; }
 
 .msg-text {
     font-family: 'Sora', sans-serif;
@@ -80,4 +74,9 @@
     display: block;
     text-align: right;
     font-family: 'Sora', sans-serif;
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+    .msg-bubble { max-width: 85%; }
 }

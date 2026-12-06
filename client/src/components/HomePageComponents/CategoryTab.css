@@ -91,3 +91,15 @@
     background: #E1F5EE;
     color: #085041;
 }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .ct-wrap { padding: 0 0.5rem; }
+    .ct-tab { padding: 12px 14px; }
+    .ct-dropdown {
+        left: 0.5rem;
+        right: 0.5rem;
+        min-width: 0;
+        grid-template-columns: 1fr 1fr;
+    }
+}
